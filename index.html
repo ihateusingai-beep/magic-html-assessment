@@ -562,117 +562,159 @@
   let totalQuestions = 5;
   let answered = false;
 
+  function getQuestionsForMode(mode) {
+    if (mode === 'advanced') {
+      return [...questions, ...advancedExtra];
+    }
+    return questions;
+  }
+
   // ========== Questions Database ==========
+  // Beginner: 3 options | Advanced: 4 options
   const questions = [
-    // Q1 - Common sense
+    // Q1 - p tag
     {
-      text: '以下邊個係正確洗手既步驟？',
+      text: '<p> 標籤既主要作用係咩？',
       options: [
-        { text: '濕水 → 搓手 → 冲水', correct: true },
-        { text: '搓手 → 濕水 → 冲水', correct: false },
-        { text: '冲水 → 搓手 → 濕水', correct: false }
+        { text: '加入圖片', correct: false },
+        { text: '分開一段段文字', correct: true },
+        { text: '加入連結', correct: false }
       ],
       feedback: {
-        correct: '好棒！你知唔知道洗手要搓最少20秒？',
-        wrong: '記住喇，正確係：濕水 → 搓手 → 冲水～'
+        correct: '好嘢！<p>係用嚟分段既～',
+        wrong: '記住喇，<p>係用嚟分開一段段文字～'
       },
-      voiceText: '以下邊個係正確洗手既步驟？選項：濕水 → 搓手 → 冲水。搓手 → 濕水 → 冲水。冲水 → 搓手 → 濕水。'
+      voiceText: '<p>標籤既主要作用係咩？'
     },
-    // Q2 - Math
+    // Q2 - h1 tag
     {
-      text: '小明有5蘋果，分了2個俾同學，仲剩幾個？',
+      text: '<h1> 標籤既主要功能係咩？',
       options: [
-        { text: '2個', correct: false },
-        { text: '3個', correct: true },
-        { text: '4個', correct: false }
+        { text: '加入圖片', correct: false },
+        { text: '寫最大最靚既標題', correct: true },
+        { text: '改背景顏色', correct: false }
       ],
       feedback: {
-        correct: '好聰明！5-2=3，你係數學小天才！',
-        wrong: '再數一次：5個蘋果，減走2個，係3個囉～'
+        correct: '好叻！<h1>就係用嚟寫大標題～',
+        wrong: '<h1>係用嚟寫最大最靚既標題嘅～'
       },
-      voiceText: '小明有5蘋果，分了2個俾同學，仲剩幾個？'
+      voiceText: '<h1>標籤既主要功能係咩？'
     },
-    // Q3 - Student B door interest (門興趣)
+    // Q3 - img tag (Student B door interest → safe uploading)
     {
-      text: '同學鐘意開關教室既門，老師話應該點做？',
+      text: '以下邊樣資訊係可以放上網頁？',
       options: [
-        { text: '自己随意開', correct: false },
-        { text: '問准老師先可以開', correct: true },
-        { text: '用力快速開門', correct: false }
+        { text: '自己同學既相片', correct: false },
+        { text: '風景相（冇人）', correct: true },
+        { text: '同學地址電話', correct: false }
       ],
       feedback: {
-        correct: '做得好！教室門要問准老師先可以開～',
-        wrong: '記住喇，開關門要問老師，唔好自己随意開！'
+        correct: '好選擇！風景相可以安全分享～',
+        wrong: '記住喇，放相片上網要問過老師同家長，而且要得到同意～'
       },
-      voiceText: '同學鐘意開關教室既門，老師話應該點做？'
+      voiceText: '以下邊樣資訊係可以放上網頁？'
     },
-    // Q4 - Science
+    // Q4 - a tag
     {
-      text: '以下邊種物體會浮喺水面？',
+      text: '<a> 標籤既主要功能係咩？',
       options: [
-        { text: '石頭', correct: false },
-        { text: '木塞', correct: true },
-        { text: '鐵釘', correct: false }
+        { text: '寫大標題', correct: false },
+        { text: '加入可以點擊既連結', correct: true },
+        { text: '分開文字', correct: false }
       ],
       feedback: {
-        correct: '好嘢！木塞好輕，會浮喺水面～',
-        wrong: '木塞好輕所以會浮，石頭同鐵釘太重會沉下去～'
+        correct: '正確認！<a>就係用嚟加連結～',
+        wrong: '<a>係用嚟加入可以點擊既連結去其他網站～'
       },
-      voiceText: '以下邊種物體會浮喺水面？'
+      voiceText: '<a>標籤既主要功能係咩？'
     },
-    // Q5 - Social
+    // Q5 - can/cannot upload
     {
-      text: '見到同學跌低左書包，你會點做？',
+      text: '以下邊樣資料係唔可以放上網頁？',
       options: [
-        { text: '笑佢', correct: false },
-        { text: '幫佢執起', correct: true },
-        { text: '走開當睇唔到', correct: false }
+        { text: '自己作品既相片', correct: false },
+        { text: '同學既個人資料', correct: true },
+        { text: '功課既截圖', correct: false }
       ],
       feedback: {
-        correct: '好善良！你係出色既魔法師～',
-        wrong: '幫助跌左野既同學係正確既選擇！'
+        correct: '好正確！個人資料唔可以隨便放上網～',
+        wrong: '同學既個人資料（地址電話名字）唔可以放上網，要保護私隱～'
       },
-      voiceText: '見到同學跌低左書包，你會點做？'
+      voiceText: '以下邊樣資料係唔可以放上網頁？'
     }
   ];
 
-  // Advanced mode adds extra options to Q1, Q2, Q3, Q4
+  // Advanced mode: same questions with extra 4th option
   const advancedOptions = [
     // Q1 advanced
     [
-      { text: '濕水 → 搓手 → 冲水', correct: true },
-      { text: '搓手 → 濕水 → 冲水', correct: false },
-      { text: '冲水 → 搓手 → 濕水', correct: false },
-      { text: '乾擦 → 濕水 → 冲水', correct: false }
+      { text: '加入圖片', correct: false },
+      { text: '寫最大標題', correct: false },
+      { text: '將文字分開成一段段', correct: true },
+      { text: '加入連結', correct: false }
     ],
     // Q2 advanced
     [
-      { text: '2個', correct: false },
-      { text: '3個', correct: true },
-      { text: '4個', correct: false },
-      { text: '7個', correct: false }
+      { text: '加入圖片', correct: false },
+      { text: '顯示最大最重要既標題', correct: true },
+      { text: '改網頁顏色', correct: false },
+      { text: '加入連結', correct: false }
     ],
-    // Q3 advanced (door interest + safety)
+    // Q3 advanced (safe upload)
     [
-      { text: '自己随意開', correct: false },
-      { text: '問准老師先可以開', correct: true },
-      { text: '用力快速開門', correct: false },
-      { text: '叫其他同學幫你開', correct: false }
+      { text: '風景相（冇人）', correct: true },
+      { text: '自己同學正面相', correct: false },
+      { text: '同學地址電話', correct: false },
+      { text: '自己拍既短片', correct: false }
     ],
     // Q4 advanced
     [
-      { text: '石頭', correct: false },
-      { text: '木塞', correct: true },
-      { text: '鐵釘', correct: false },
-      { text: '鎖匙', correct: false }
+      { text: '寫大標題', correct: false },
+      { text: '加入可以點擊既連結去其他網站', correct: true },
+      { text: '分開文字', correct: false },
+      { text: '加入圖片', correct: false }
     ],
-    // Q5 advanced
+    // Q5 advanced (cannot upload)
     [
-      { text: '笑佢', correct: false },
-      { text: '幫佢執起', correct: true },
-      { text: '走開當睇唔到', correct: false },
-      { text: '叫老師幫佢執', correct: false }
+      { text: '風景相（冇人）', correct: false },
+      { text: '自己作品相片', correct: false },
+      { text: '同學既個人資料（地址電話）', correct: true },
+      { text: '功課截圖', correct: false }
     ]
+  ];
+
+  // Additional questions for advanced (Q6, Q7)
+  const advancedExtra = [
+    // Q6 - p vs h1 difference
+    {
+      text: '<p> 同 <h1> 標籤最大既分別係咩？',
+      options: [
+        { text: '兩個都一樣', correct: false },
+        { text: '<p>用嚟分段文字，<h1>用嚟做大標題', correct: true },
+        { text: '<p>用嚟加圖片', correct: false },
+        { text: '<h1>用嚟加連結', correct: false }
+      ],
+      feedback: {
+        correct: '完全正確！<p>分段，<h1>做大標題～',
+        wrong: '<p>係用嚟分段文字，<h1>係用嚟寫大標題，佢哋用途唔同～'
+      },
+      voiceText: '<p>同<h1>標籤最大既分別係咩？'
+    },
+    // Q7 - img tag for pictures
+    {
+      text: '如果我想加入一張圖片，應該用邊個標籤？',
+      options: [
+        { text: '<p>', correct: false },
+        { text: '<h1>', correct: false },
+        { text: '<a>', correct: false },
+        { text: '<img>', correct: true }
+      ],
+      feedback: {
+        correct: '答啱喇！<img>就係用嚟加入圖片～',
+        wrong: '加入圖片要用<img>標籤，唔係<p>、<h1>或者<a>～'
+      },
+      voiceText: '如果我想加入一張圖片，應該用邊個標籤？'
+    }
   ];
 
   // ========== TTS ==========
@@ -741,13 +783,15 @@
     stars = 0;
     correctCount = 0;
     updateStarDisplay();
+    totalQuestions = currentMode === 'advanced' ? 7 : 5;
     renderQuestion();
   }
 
   function renderQuestion() {
     answered = false;
-    const q = questions[currentQuestion];
-    const opts = currentMode === 'advanced' ? advancedOptions[currentQuestion] : q.options;
+    const allQ = getQuestionsForMode(currentMode);
+    const q = allQ[currentQuestion];
+    const opts = currentMode === 'advanced' ? advancedOptions[currentQuestion] || advancedExtra[currentQuestion - questions.length].options : q.options;
 
     document.getElementById('question-badge').textContent = `第 ${currentQuestion + 1} 題`;
     document.getElementById('question-text').textContent = q.text;
@@ -777,21 +821,31 @@
     const opts = document.querySelectorAll('.option-btn');
     opts.forEach(o => o.disabled = true);
 
+    const allQ = getQuestionsForMode(currentMode);
+    const q = allQ[currentQuestion];
+
     if (isCorrect) {
       btnEl.classList.add('correct');
       stars += currentMode === 'advanced' ? 2 : 1;
       correctCount++;
       updateStarDisplay();
-      showFeedback(true, questions[currentQuestion].feedback.correct);
+      showFeedback(true, q.feedback.correct);
       speak('好棒！你答啱喇！');
     } else {
       btnEl.classList.add('wrong');
       // Show correct answer
-      const correctIdx = opts.length === 4
-        ? advancedOptions[currentQuestion].findIndex(o => o.correct)
-        : questions[currentQuestion].options.findIndex(o => o.correct);
+      let correctIdx = 0;
+      if (currentMode === 'advanced') {
+        if (currentQuestion < questions.length) {
+          correctIdx = advancedOptions[currentQuestion].findIndex(o => o.correct);
+        } else {
+          correctIdx = advancedExtra[currentQuestion - questions.length].options.findIndex(o => o.correct);
+        }
+      } else {
+        correctIdx = q.options.findIndex(o => o.correct);
+      }
       if (opts[correctIdx]) opts[correctIdx].classList.add('correct');
-      showFeedback(false, questions[currentQuestion].feedback.wrong);
+      showFeedback(false, q.feedback.wrong);
       speak('加油，下次再試過～');
     }
   }
