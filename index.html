@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✨ 魔法學習魔法師 ✨</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Microsoft YaHei', 'PingFang TC', sans-serif;
+      background: linear-gradient(135deg, #1a0533 0%, #2d1b69 50%, #4a1a7a 100%);
+      min-height: 100vh;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* Stars background */
+    .stars-container {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      width: 4px; height: 4px;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle 2s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.5); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 30px 20px;
+    }
+
+    .header h1 {
+      font-size: 2.2em;
+      background: linear-gradient(90deg, #ff6ec7, #a855f7, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      margin-bottom: 10px;
+    }
+
+    .header .subtitle {
+      color: #c4b5fd;
+      font-size: 1.1em;
+    }
+
+    /* Mode selector */
+    .mode-selector {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin: 25px 0;
+    }
+
+    .mode-btn {
+      padding: 15px 30px;
+      border: 3px solid transparent;
+      border-radius: 20px;
+      font-size: 1.1em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: rgba(255,255,255,0.1);
+      color: #c4b5fd;
+    }
+
+    .mode-btn.active {
+      border-color: #ff6ec7;
+      background: linear-gradient(135deg, rgba(255,110,199,0.2), rgba(168,85,247,0.2));
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255,110,199,0.4);
+    }
+
+    .mode-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* Stars counter */
+    .stars-counter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 1.3em;
+      margin: 20px 0;
+      padding: 15px;
+      background: rgba(255,215,0,0.15);
+      border-radius: 15px;
+      border: 2px solid rgba(255,215,0,0.3);
+    }
+
+    .stars-counter .star-icon {
+      font-size: 1.8em;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    /* Quiz area */
+    .quiz-area {
+      background: rgba(255,255,255,0.08);
+      border-radius: 25px;
+      padding: 30px;
+      margin: 20px 0;
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255,255,255,0.15);
+    }
+
+    .question-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #ff6ec7, #a855f7);
+      padding: 8px 20px;
+      border-radius: 20px;
+      font-size: 0.9em;
+      margin-bottom: 20px;
+    }
+
+    .question-text {
+      font-size: 1.4em;
+      line-height: 1.6;
+      margin-bottom: 25px;
+      color: #e9d5ff;
+    }
+
+    .options-grid {
+      display: grid;
+      gap: 15px;
+    }
+
+    .options-grid.two-column {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .option-btn {
+      padding: 18px 25px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-radius: 15px;
+      background: rgba(255,255,255,0.05);
+      color: #fff;
+      font-size: 1.15em;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: left;
+    }
+
+    .option-btn:hover {
+      border-color: #a855f7;
+      background: rgba(168,85,247,0.2);
+      transform: translateX(5px);
+    }
+
+    .option-btn.correct {
+      border-color: #4ade80;
+      background: rgba(74,222,128,0.3);
+      animation: correctPulse 0.5s ease;
+    }
+
+    .option-btn.wrong {
+      border-color: #f87171;
+      background: rgba(248,113,113,0.3);
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes correctPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.7;
+    }
+
+    /* Progress bar */
+    .progress-container {
+      margin: 20px 0;
+    }
+
+    .progress-bar {
+      height: 12px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff6ec7, #a855f7, #60a5fa);
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    .progress-text {
+      text-align: center;
+      margin-top: 8px;
+      color: #a78bfa;
+      font-size: 0.9em;
+    }
+
+    /* Feedback overlay */
+    .feedback-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .feedback-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .feedback-card {
+      background: linear-gradient(135deg, #2d1b69, #4a1a7a);
+      border-radius: 30px;
+      padding: 40px;
+      text-align: center;
+      max-width: 400px;
+      border: 3px solid rgba(255,110,199,0.5);
+      box-shadow: 0 0 50px rgba(168,85,247,0.5);
+      transform: scale(0.8);
+      transition: transform 0.3s;
+    }
+
+    .feedback-overlay.show .feedback-card {
+      transform: scale(1);
+    }
+
+    .feedback-icon {
+      font-size: 4em;
+      margin-bottom: 15px;
+    }
+
+    .feedback-title {
+      font-size: 1.8em;
+      margin-bottom: 10px;
+      color: #fbbf24;
+    }
+
+    .feedback-text {
+      font-size: 1.1em;
+      color: #c4b5fd;
+      line-height: 1.5;
+    }
+
+    .feedback-stars {
+      font-size: 2.5em;
+      margin: 20px 0;
+    }
+
+    /* Dashboard */
+    .dashboard {
+      display: none;
+      text-align: center;
+    }
+
+    .dashboard.show {
+      display: block;
+    }
+
+    .dashboard-title {
+      font-size: 2em;
+      color: #fbbf24;
+      margin-bottom: 30px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 25px 15px;
+      border: 2px solid rgba(168,85,247,0.3);
+    }
+
+    .stat-value {
+      font-size: 2.5em;
+      background: linear-gradient(90deg, #ff6ec7, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      color: #a78bfa;
+      font-size: 0.95em;
+      margin-top: 5px;
+    }
+
+    /* Certificate */
+    .certificate {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border-radius: 20px;
+      padding: 30px;
+      color: #78350f;
+      margin-top: 30px;
+      border: 4px solid #fbbf24;
+      box-shadow: 0 10px 40px rgba(251,191,36,0.4);
+    }
+
+    .certificate-title {
+      font-size: 1.8em;
+      color: #b45309;
+      margin-bottom: 15px;
+    }
+
+    .certificate-name {
+      font-size: 2em;
+      color: #92400e;
+      font-weight: bold;
+      margin: 15px 0;
+    }
+
+    .certificate-stars {
+      font-size: 1.5em;
+      color: #d97706;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 15px 35px;
+      border: none;
+      border-radius: 15px;
+      font-size: 1.1em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin: 10px 5px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6ec7, #a855f7);
+      color: #fff;
+      box-shadow: 0 5px 20px rgba(168,85,247,0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(168,85,247,0.5);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.1);
+      color: #c4b5fd;
+      border: 2px solid rgba(168,85,247,0.5);
+    }
+
+    /* TTS button */
+    .tts-btn {
+      position: fixed;
+      bottom: 25px;
+      right: 25px;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #a855f7, #60a5fa);
+      border: none;
+      font-size: 1.8em;
+      cursor: pointer;
+      box-shadow: 0 5px 25px rgba(168,85,247,0.5);
+      z-index: 50;
+      transition: all 0.3s;
+    }
+
+    .tts-btn:hover {
+      transform: scale(1.1);
+    }
+
+    /* Start screen */
+    .start-screen {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .start-screen .magic-icon {
+      font-size: 5em;
+      margin-bottom: 20px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .start-screen p {
+      color: #c4b5fd;
+      font-size: 1.1em;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    /* Hidden */
+    .hidden { display: none !important; }
+
+    /* Quiz content hidden until started */
+    #quiz-content.hidden,
+    #dashboard.hidden {
+      display: none;
+    }
+
+    #quiz-content,
+    #dashboard {
+      display: none;
+    }
+
+    #quiz-content.show,
+    #dashboard.show {
+      display: block;
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .options-grid.two-column { grid-template-columns: 1fr; }
+      .mode-selector { flex-direction: column; }
+      .header h1 { font-size: 1.6em; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Stars background -->
+<div class="stars-container" id="stars-container"></div>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <h1>✨ 魔法學習魔法師 ✨</h1>
+    <p class="subtitle">答題收集星星，變身魔法大師！</p>
+  </div>
+
+  <!-- Mode Selector -->
+  <div class="mode-selector">
+    <button class="mode-btn active" id="mode-beginner" onclick="setMode('beginner')">
+      🌟 初級（3選1）
+    </button>
+    <button class="mode-btn" id="mode-advanced" onclick="setMode('advanced')">
+      🔥 進階（4選1）
+    </button>
+  </div>
+
+  <!-- Stars Counter -->
+  <div class="stars-counter">
+    <span class="star-icon">⭐</span>
+    <span>你既星星：<strong id="star-count">0</strong> 粒</span>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-container">
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <p class="progress-text" id="progress-text">第 1 題，共 5 題</p>
+  </div>
+
+  <!-- Start Screen -->
+  <div class="start-screen" id="start-screen">
+    <div class="magic-icon">🪄</div>
+    <p>准备好未？<br>答啱問題就可以得到星星<br>集齊星星就可以領取魔法證書！</p>
+    <button class="btn btn-primary" onclick="startQuiz()">✨ 開始魔法之旅 ✨</button>
+  </div>
+
+  <!-- Quiz Area -->
+  <div class="quiz-area" id="quiz-content">
+    <span class="question-badge" id="question-badge">第 1 題</span>
+    <p class="question-text" id="question-text"></p>
+    <div class="options-grid" id="options-grid"></div>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="dashboard" id="dashboard">
+    <h2 class="dashboard-title">🌟 魔法大師成績單 🌟</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-correct">0</div>
+        <div class="stat-label">答啱題數</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">總題數</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-stars">0</div>
+        <div class="stat-label">⭐ 星星</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="restartQuiz()">🔄 再玩一次</button>
+
+    <!-- Certificate -->
+    <div class="certificate" id="certificate" style="display:none">
+      <div class="certificate-title">🏆 魔法證書 🏆</div>
+      <p>恭喜你完成魔法學習！</p>
+      <div class="certificate-name" id="cert-name">魔法學徒</div>
+      <p>成功收集 <span class="certificate-stars" id="cert-stars">0</span> 粒星星！</p>
+      <p style="margin-top:15px;color:#92400e;font-size:0.95em;">你已經係魔法世界既一份子！</p>
+    </div>
+  </div>
+</div>
+
+<!-- Feedback Overlay -->
+<div class="feedback-overlay" id="feedback-overlay">
+  <div class="feedback-card">
+    <div class="feedback-icon" id="feedback-icon">✅</div>
+    <div class="feedback-title" id="feedback-title">答啱喇！</div>
+    <div class="feedback-stars" id="feedback-stars">⭐⭐⭐</div>
+    <p class="feedback-text" id="feedback-text">你係最棒既！</p>
+    <button class="btn btn-primary" onclick="nextQuestion()">下一題 →</button>
+  </div>
+</div>
+
+<!-- TTS Button -->
+<button class="tts-btn" id="tts-btn" onclick="speakCurrent()">🔊</button>
+
+<script>
+  // ========== State ==========
+  let currentMode = 'beginner'; // beginner | advanced
+  let currentQuestion = 0;
+  let stars = 0;
+  let correctCount = 0;
+  let totalQuestions = 5;
+  let answered = false;
+
+  // ========== Questions Database ==========
+  const questions = [
+    // Q1 - Common sense
+    {
+      text: '以下邊個係正確洗手既步驟？',
+      options: [
+        { text: '濕水 → 搓手 → 冲水', correct: true },
+        { text: '搓手 → 濕水 → 冲水', correct: false },
+        { text: '冲水 → 搓手 → 濕水', correct: false }
+      ],
+      feedback: {
+        correct: '好棒！你知唔知道洗手要搓最少20秒？',
+        wrong: '記住喇，正確係：濕水 → 搓手 → 冲水～'
+      },
+      voiceText: '以下邊個係正確洗手既步驟？選項：濕水 → 搓手 → 冲水。搓手 → 濕水 → 冲水。冲水 → 搓手 → 濕水。'
+    },
+    // Q2 - Math
+    {
+      text: '小明有5蘋果，分了2個俾同學，仲剩幾個？',
+      options: [
+        { text: '2個', correct: false },
+        { text: '3個', correct: true },
+        { text: '4個', correct: false }
+      ],
+      feedback: {
+        correct: '好聰明！5-2=3，你係數學小天才！',
+        wrong: '再數一次：5個蘋果，減走2個，係3個囉～'
+      },
+      voiceText: '小明有5蘋果，分了2個俾同學，仲剩幾個？'
+    },
+    // Q3 - Student B door interest (門興趣)
+    {
+      text: '同學鐘意開關教室既門，老師話應該點做？',
+      options: [
+        { text: '自己随意開', correct: false },
+        { text: '問准老師先可以開', correct: true },
+        { text: '用力快速開門', correct: false }
+      ],
+      feedback: {
+        correct: '做得好！教室門要問准老師先可以開～',
+        wrong: '記住喇，開關門要問老師，唔好自己随意開！'
+      },
+      voiceText: '同學鐘意開關教室既門，老師話應該點做？'
+    },
+    // Q4 - Science
+    {
+      text: '以下邊種物體會浮喺水面？',
+      options: [
+        { text: '石頭', correct: false },
+        { text: '木塞', correct: true },
+        { text: '鐵釘', correct: false }
+      ],
+      feedback: {
+        correct: '好嘢！木塞好輕，會浮喺水面～',
+        wrong: '木塞好輕所以會浮，石頭同鐵釘太重會沉下去～'
+      },
+      voiceText: '以下邊種物體會浮喺水面？'
+    },
+    // Q5 - Social
+    {
+      text: '見到同學跌低左書包，你會點做？',
+      options: [
+        { text: '笑佢', correct: false },
+        { text: '幫佢執起', correct: true },
+        { text: '走開當睇唔到', correct: false }
+      ],
+      feedback: {
+        correct: '好善良！你係出色既魔法師～',
+        wrong: '幫助跌左野既同學係正確既選擇！'
+      },
+      voiceText: '見到同學跌低左書包，你會點做？'
+    }
+  ];
+
+  // Advanced mode adds extra options to Q1, Q2, Q3, Q4
+  const advancedOptions = [
+    // Q1 advanced
+    [
+      { text: '濕水 → 搓手 → 冲水', correct: true },
+      { text: '搓手 → 濕水 → 冲水', correct: false },
+      { text: '冲水 → 搓手 → 濕水', correct: false },
+      { text: '乾擦 → 濕水 → 冲水', correct: false }
+    ],
+    // Q2 advanced
+    [
+      { text: '2個', correct: false },
+      { text: '3個', correct: true },
+      { text: '4個', correct: false },
+      { text: '7個', correct: false }
+    ],
+    // Q3 advanced (door interest + safety)
+    [
+      { text: '自己随意開', correct: false },
+      { text: '問准老師先可以開', correct: true },
+      { text: '用力快速開門', correct: false },
+      { text: '叫其他同學幫你開', correct: false }
+    ],
+    // Q4 advanced
+    [
+      { text: '石頭', correct: false },
+      { text: '木塞', correct: true },
+      { text: '鐵釘', correct: false },
+      { text: '鎖匙', correct: false }
+    ],
+    // Q5 advanced
+    [
+      { text: '笑佢', correct: false },
+      { text: '幫佢執起', correct: true },
+      { text: '走開當睇唔到', correct: false },
+      { text: '叫老師幫佢執', correct: false }
+    ]
+  ];
+
+  // ========== TTS ==========
+  let voices = [];
+
+  function initVoices() {
+    if ('speechSynthesis' in window) {
+      speechSynthesis.onvoiceschanged = () => {
+        voices = speechSynthesis.getVoices();
+      };
+      voices = speechSynthesis.getVoices();
+      setTimeout(() => { voices = speechSynthesis.getVoices(); }, 200);
+    }
+  }
+
+  function pickVoice() {
+    let v = voices.find(vo => vo.lang.startsWith('zh-HK') || vo.lang.startsWith('zh-yue'));
+    if (!v) v = voices.find(vo => vo.lang.startsWith('zh'));
+    if (!v) v = voices.find(vo => vo.lang.startsWith('en'));
+    return v || null;
+  }
+
+  function speak(text, callback) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.voice = pickVoice();
+    utter.lang = 'zh-HK';
+    utter.rate = 0.85;
+    if (callback) utter.onend = callback;
+    speechSynthesis.speak(utter);
+  }
+
+  function speakCurrent() {
+    const q = questions[currentQuestion];
+    speak(q.voiceText || q.text);
+  }
+
+  // ========== Stars Background ==========
+  function createStars() {
+    const container = document.getElementById('stars-container');
+    for (let i = 0; i < 60; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.animationDelay = Math.random() * 2 + 's';
+      star.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+      container.appendChild(star);
+    }
+  }
+
+  // ========== Mode ==========
+  function setMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('mode-' + mode).classList.add('active');
+  }
+
+  // ========== Quiz ==========
+  function startQuiz() {
+    document.getElementById('start-screen').style.display = 'none';
+    document.getElementById('quiz-content').classList.add('show');
+    document.getElementById('dashboard').classList.remove('show');
+    currentQuestion = 0;
+    stars = 0;
+    correctCount = 0;
+    updateStarDisplay();
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    answered = false;
+    const q = questions[currentQuestion];
+    const opts = currentMode === 'advanced' ? advancedOptions[currentQuestion] : q.options;
+
+    document.getElementById('question-badge').textContent = `第 ${currentQuestion + 1} 題`;
+    document.getElementById('question-text').textContent = q.text;
+    document.getElementById('progress-text').textContent = `第 ${currentQuestion + 1} 題，共 ${totalQuestions} 題`;
+    document.getElementById('progress-fill').style.width = ((currentQuestion) / totalQuestions * 100) + '%';
+
+    const grid = document.getElementById('options-grid');
+    grid.innerHTML = '';
+    grid.className = 'options-grid' + (currentMode === 'advanced' ? '' : ' two-column');
+
+    opts.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt.text;
+      btn.onclick = () => selectAnswer(idx, opt.correct, btn);
+      grid.appendChild(btn);
+    });
+
+    // Auto TTS
+    setTimeout(() => speak(q.voiceText || q.text), 300);
+  }
+
+  function selectAnswer(idx, isCorrect, btnEl) {
+    if (answered) return;
+    answered = true;
+
+    const opts = document.querySelectorAll('.option-btn');
+    opts.forEach(o => o.disabled = true);
+
+    if (isCorrect) {
+      btnEl.classList.add('correct');
+      stars += currentMode === 'advanced' ? 2 : 1;
+      correctCount++;
+      updateStarDisplay();
+      showFeedback(true, questions[currentQuestion].feedback.correct);
+      speak('好棒！你答啱喇！');
+    } else {
+      btnEl.classList.add('wrong');
+      // Show correct answer
+      const correctIdx = opts.length === 4
+        ? advancedOptions[currentQuestion].findIndex(o => o.correct)
+        : questions[currentQuestion].options.findIndex(o => o.correct);
+      if (opts[correctIdx]) opts[correctIdx].classList.add('correct');
+      showFeedback(false, questions[currentQuestion].feedback.wrong);
+      speak('加油，下次再試過～');
+    }
+  }
+
+  function showFeedback(isCorrect, text) {
+    const overlay = document.getElementById('feedback-overlay');
+    document.getElementById('feedback-icon').textContent = isCorrect ? '🌟' : '💪';
+    document.getElementById('feedback-title').textContent = isCorrect ? '答啱喇！' : '加油！';
+    document.getElementById('feedback-text').textContent = text;
+    document.getElementById('feedback-stars').textContent = isCorrect
+      ? (currentMode === 'advanced' ? '⭐⭐' : '⭐')
+      : '再試過';
+    overlay.classList.add('show');
+  }
+
+  function nextQuestion() {
+    document.getElementById('feedback-overlay').classList.remove('show');
+    currentQuestion++;
+    if (currentQuestion >= totalQuestions) {
+      showDashboard();
+    } else {
+      renderQuestion();
+    }
+  }
+
+  function showDashboard() {
+    document.getElementById('quiz-content').classList.remove('show');
+    document.getElementById('dashboard').classList.add('show');
+    document.getElementById('stat-correct').textContent = correctCount;
+    document.getElementById('stat-total').textContent = totalQuestions;
+    document.getElementById('stat-stars').textContent = stars;
+
+    const cert = document.getElementById('certificate');
+    if (stars >= 3) {
+      cert.style.display = 'block';
+      document.getElementById('cert-name').textContent = stars >= 8 ? '⭐ 魔法大師 ⭐' : stars >= 5 ? '🌟 高級學徒 🌟' : '✨ 魔法學徒 ✨';
+      document.getElementById('cert-stars').textContent = stars;
+      speak('恭喜你完成魔法學習！你收集了' + stars + '粒星星！');
+    } else {
+      cert.style.display = 'none';
+    }
+
+    document.getElementById('progress-fill').style.width = '100%';
+    document.getElementById('progress-text').textContent = '完成！';
+  }
+
+  function restartQuiz() {
+    document.getElementById('dashboard').classList.remove('show');
+    document.getElementById('start-screen').style.display = 'block';
+    currentQuestion = 0;
+    stars = 0;
+    correctCount = 0;
+    updateStarDisplay();
+  }
+
+  function updateStarDisplay() {
+    document.getElementById('star-count').textContent = stars;
+  }
+
+  // ========== Init ==========
+  window.onload = () => {
+    initVoices();
+    createStars();
+    // Load saved stars
+    const saved = localStorage.getItem('magic-quiz-stars');
+    if (saved) {
+      stars = parseInt(saved) || 0;
+      updateStarDisplay();
+    }
+  };
+</script>
+
+</body>
+</html>
